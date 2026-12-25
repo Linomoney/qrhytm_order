@@ -21,7 +21,7 @@
         <!-- Struk Card -->
         <div class="rounded-3xl bg-surface-container-lowest p-6 shadow-md text-on-surface">
             <div class="text-center border-b border-dashed border-outline-variant pb-4 mb-4">
-                <img src="{{ asset('storage/rindang.jpg') }}" alt="Logo"
+                <img src="{{ asset('images/rindang.jpg') }}" alt="Logo Warkop Rindang Teduh"
                      class="w-12 h-12 rounded-full object-cover mx-auto mb-2 border border-primary-container/20">
                 <h1 class="font-heading text-lg font-bold text-primary">Warkop Rindang Teduh</h1>
                 <p class="text-[11px] text-on-surface-variant">QRHYTM ORDER · Struk Pembayaran</p>

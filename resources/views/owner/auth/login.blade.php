@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login Owner — QRHYTM ORDER</title>
-    <link rel="icon" type="image/jpeg" href="{{ asset('storage/rindang.jpg') }}">
+    <link rel="icon" type="image/jpeg" href="{{ asset('images/rindang.jpg') }}">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -54,7 +54,7 @@
             <div class="absolute -right-8 -top-8 w-32 h-32 rounded-full bg-primary-fixed/10 pointer-events-none"></div>
             <div class="relative flex items-center gap-4">
                 <div class="w-14 h-14 rounded-2xl bg-surface-container-lowest overflow-hidden shrink-0 shadow-sm p-0.5">
-                    <img src="{{ asset('storage/rindang.jpg') }}" alt="Logo Warkop Rindang Teduh" class="w-full h-full rounded-xl object-cover">
+                    <img src="{{ asset('images/rindang.jpg') }}" alt="Logo Warkop Rindang Teduh" class="w-full h-full rounded-xl object-cover">
                 </div>
                 <div>
                     <span class="inline-block text-[11px] uppercase tracking-widest font-semibold text-primary-fixed">Portal Pemilik</span>

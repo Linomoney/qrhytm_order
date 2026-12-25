@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Portal Staf Bar') — QRHYTM ORDER</title>
-    <link rel="icon" type="image/jpeg" href="{{ asset('storage/rindang.jpg') }}">
+    <link rel="icon" type="image/jpeg" href="{{ asset('images/rindang.jpg') }}">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -59,7 +59,7 @@
             <div class="flex items-center justify-between gap-3">
                 <div class="flex items-center gap-3 min-w-0">
                     <div class="w-10 h-10 rounded-full bg-surface-container-lowest overflow-hidden shadow-sm shrink-0 border border-primary-container/20">
-                        <img src="{{ asset('storage/rindang.jpg') }}" alt="Logo Warkop Rindang Teduh" class="w-full h-full object-cover">
+                        <img src="{{ asset('images/rindang.jpg') }}" alt="Logo Warkop Rindang Teduh" class="w-full h-full object-cover">
                     </div>
                     <div class="min-w-0">
                         <div class="flex items-center gap-2">

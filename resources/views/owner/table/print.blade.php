@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Cetak QR Meja — QRHYTM ORDER</title>
-    <link rel="icon" type="image/jpeg" href="{{ asset('storage/rindang.jpg') }}">
+    <link rel="icon" type="image/jpeg" href="{{ asset('images/rindang.jpg') }}">
     <style>
         * { box-sizing: border-box; }
         body { font-family: Arial, sans-serif; background: #f9fbed; color: #191d15; margin: 0; padding: 16px; }
@@ -54,7 +54,7 @@
     <div class="grid {{ $tables->count() === 1 ? 'single' : '' }}">
         @foreach ($tables as $table)
             <div class="card">
-                <img src="{{ asset('storage/rindang.jpg') }}" alt="Logo" style="width:52px;height:52px;border-radius:999px;object-fit:cover;margin:0 auto 8px;display:block;border:2px solid #f3bf46;">
+                <img src="{{ asset('images/rindang.jpg') }}" alt="Logo Warkop Rindang Teduh" style="width:52px;height:52px;border-radius:999px;object-fit:cover;margin:0 auto 8px;display:block;border:2px solid #f3bf46;">
                 <div class="brand">QRHYTM ORDER</div>
                 <div class="warkop">Warkop Rindang Teduh</div>
                 <div class="meja">MEJA {{ $table->table_number }}</div>

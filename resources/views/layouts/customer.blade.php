@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'QRHYTM ORDER') — Warkop Rindang Teduh</title>
-    <link rel="icon" type="image/jpeg" href="{{ asset('storage/rindang.jpg') }}">
+    <link rel="icon" type="image/jpeg" href="{{ asset('images/rindang.jpg') }}">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

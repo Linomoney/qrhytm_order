@@ -10,7 +10,7 @@
             <div class="absolute inset-3 rounded-full bg-secondary-container/25"></div>
             <div class="absolute inset-6 rounded-full bg-tertiary-fixed/40"></div>
             <div class="relative z-10 w-24 h-24 rounded-full bg-surface-container-lowest overflow-hidden shadow-md p-1">
-                <img src="{{ asset('storage/rindang.jpg') }}" alt="Logo Warkop Rindang Teduh" class="w-full h-full rounded-full object-cover">
+                <img src="{{ asset('images/rindang.jpg') }}" alt="Logo Warkop Rindang Teduh" class="w-full h-full rounded-full object-cover">
             </div>
         </div>
 

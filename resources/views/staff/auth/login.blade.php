@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login Staf Bar — QRHYTM ORDER</title>
-    <link rel="icon" type="image/jpeg" href="{{ asset('storage/rindang.jpg') }}">
+    <link rel="icon" type="image/jpeg" href="{{ asset('images/rindang.jpg') }}">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -51,7 +51,7 @@
         <div class="rounded-3xl bg-gradient-to-br from-primary-container via-secondary to-primary text-on-primary p-6 mb-5 shadow-lg">
             <div class="flex items-center gap-4 mb-3">
                 <div class="w-14 h-14 rounded-2xl bg-surface-container-lowest overflow-hidden shrink-0 shadow-sm p-0.5">
-                    <img src="{{ asset('storage/rindang.jpg') }}" alt="Logo Warkop Rindang Teduh" class="w-full h-full rounded-xl object-cover">
+                    <img src="{{ asset('images/rindang.jpg') }}" alt="Logo Warkop Rindang Teduh" class="w-full h-full rounded-xl object-cover">
                 </div>
                 <div>
                     <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-on-primary/15 text-[11px] font-semibold text-primary-fixed mb-1">

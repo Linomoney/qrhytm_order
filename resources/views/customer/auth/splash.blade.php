@@ -17,7 +17,7 @@
 
         <div class="flex flex-col items-center text-center my-8 z-10">
             <div class="relative flex items-center justify-center w-40 h-40 rounded-full bg-on-primary/15 backdrop-blur-md shadow-lg p-2">
-                <img src="{{ asset('storage/rindang.jpg') }}" alt="Logo Warkop Rindang Teduh"
+                <img src="{{ asset('images/rindang.jpg') }}" alt="Logo Warkop Rindang Teduh"
                      class="w-full h-full rounded-full object-cover shadow-md">
             </div>
 

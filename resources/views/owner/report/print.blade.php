@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Cetak Laporan Penjualan — Warkop Rindang Teduh</title>
-    <link rel="icon" type="image/jpeg" href="{{ asset('storage/rindang.jpg') }}">
+    <link rel="icon" type="image/jpeg" href="{{ asset('images/rindang.jpg') }}">
     <style>
         * { box-sizing: border-box; }
         body { font-family: Arial, sans-serif; color: #191d15; margin: 0; padding: 16px; background: #fff; }
