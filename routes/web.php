@@ -22,6 +22,13 @@ use Illuminate\Support\Facades\Route;
 
 /*
 |--------------------------------------------------------------------------
+| Endpoint Foto Menu (Persisten dari Database)
+|--------------------------------------------------------------------------
+*/
+Route::get('/menu-photo/{menu}', [CustomerMenuController::class, 'photo'])->name('menu.photo');
+
+/*
+|--------------------------------------------------------------------------
 | Alur Pelanggan (QRHYTM ORDER — Mobile-First & Responsive)
 |--------------------------------------------------------------------------
 */

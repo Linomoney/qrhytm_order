@@ -7,10 +7,13 @@ use App\Http\Requests\Owner\StoreMenuRequest;
 use App\Http\Requests\Owner\UpdateMenuRequest;
 use App\Models\Category;
 use App\Models\Menu;
+use App\Models\MenuPhoto;
+use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
@@ -68,12 +71,16 @@ class MenuController extends Controller
     {
         $data = $request->validated();
         $data['is_best_seller'] = $request->boolean('is_best_seller');
+        $uploadedPhoto = $request->file('photo');
+        unset($data['photo']);
 
-        if ($request->hasFile('photo')) {
-            $data['photo'] = $this->storePhoto($request->file('photo'));
+        $menu = Menu::create($data);
+
+        if ($uploadedPhoto) {
+            $menu->update([
+                'photo' => $this->storePhoto($menu, $uploadedPhoto),
+            ]);
         }
-
-        Menu::create($data);
 
         return redirect()
             ->route('owner.menu.index')
@@ -97,18 +104,19 @@ class MenuController extends Controller
     {
         $data = $request->validated();
         $data['is_best_seller'] = $request->boolean('is_best_seller');
+        $uploadedPhoto = $request->file('photo');
+        unset($data['remove_photo'], $data['photo']);
 
         if ($request->boolean('remove_photo') && $menu->photo) {
-            $this->deletePhoto($menu->photo);
+            $this->deletePhoto($menu);
             $data['photo'] = null;
         }
 
-        if ($request->hasFile('photo')) {
-            $this->deletePhoto($menu->photo);
-            $data['photo'] = $this->storePhoto($request->file('photo'));
+        if ($uploadedPhoto) {
+            $this->deletePhoto($menu);
+            $data['photo'] = $this->storePhoto($menu, $uploadedPhoto);
         }
 
-        unset($data['remove_photo']);
         $menu->update($data);
 
         return redirect()
@@ -144,7 +152,7 @@ class MenuController extends Controller
     {
         $name = $menu->name;
 
-        $this->deletePhoto($menu->photo);
+        $this->deletePhoto($menu);
 
         $menu->delete();
 
@@ -154,28 +162,61 @@ class MenuController extends Controller
     }
 
     /**
-     * Simpan file foto menu ke public/images/menus dengan nama file unik dan aman.
+     * Simpan foto menu ke database (persisten lintas redeploy) dengan penanda versi unik.
      */
-    private function storePhoto(UploadedFile $file): string
+    private function storePhoto(Menu $menu, UploadedFile $file): string
     {
-        $extension = strtolower($file->extension() ?: $file->getClientOriginalExtension() ?: 'jpg');
-        $filename = Str::uuid()->toString() . '.' . $extension;
+        $this->ensureMenuPhotosTable();
 
-        return Storage::disk(Menu::PHOTO_DISK)->putFileAs(Menu::PHOTO_DIRECTORY, $file, $filename);
+        $raw = file_get_contents($file->getRealPath());
+        $mime = $file->getMimeType() ?: 'image/jpeg';
+        $extension = strtolower($file->extension() ?: $file->getClientOriginalExtension() ?: 'jpg');
+
+        MenuPhoto::updateOrCreate(
+            ['menu_id' => $menu->id],
+            [
+                'mime_type' => $mime,
+                'data' => base64_encode($raw !== false ? $raw : ''),
+            ]
+        );
+
+        return 'db:' . Str::uuid()->toString() . '.' . $extension;
     }
 
     /**
-     * Hapus file foto menu lama secara aman tanpa path traversal.
+     * Hapus foto menu dari database maupun file lokal lama (tanpa path traversal).
      */
-    private function deletePhoto(?string $photo): void
+    private function deletePhoto(Menu $menu): void
     {
-        $filename = Menu::safePhotoFilename($photo);
+        if (Schema::hasTable('menu_photos')) {
+            MenuPhoto::where('menu_id', $menu->id)->delete();
+        }
 
-        if ($filename === null) {
+        if (is_string($menu->photo) && ! str_starts_with($menu->photo, 'db:')) {
+            $filename = Menu::safePhotoFilename($menu->photo);
+
+            if ($filename !== null) {
+                Storage::disk(Menu::PHOTO_DISK)->delete(Menu::PHOTO_DIRECTORY . '/' . $filename);
+            }
+        }
+    }
+
+    /**
+     * Pastikan tabel menu_photos tersedia meskipun deploy tidak menjalankan migrate manual.
+     */
+    private function ensureMenuPhotosTable(): void
+    {
+        if (Schema::hasTable('menu_photos')) {
             return;
         }
 
-        Storage::disk(Menu::PHOTO_DISK)->delete(Menu::PHOTO_DIRECTORY . '/' . $filename);
+        Schema::create('menu_photos', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('menu_id')->unique()->constrained('menu')->cascadeOnDelete();
+            $table->string('mime_type', 50);
+            $table->longText('data');
+            $table->timestamps();
+        });
     }
 }
 

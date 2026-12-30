@@ -5,9 +5,12 @@ namespace App\Http\Controllers\Customer;
 use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\Menu;
+use App\Models\MenuPhoto;
 use App\Services\CartService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\Response;
 
 class MenuController extends Controller
 {
@@ -66,6 +69,38 @@ class MenuController extends Controller
         $cartCount = $this->cartService->totalQty();
 
         return view('customer.menu.show', compact('menu', 'tableNumber', 'cartCount'));
+    }
+
+    /**
+     * Serve foto menu yang tersimpan di database agar persisten di Wasmer,
+     * dengan fallback ke gambar default jika tidak ditemukan.
+     */
+    public function photo(Menu $menu): Response
+    {
+        if (Schema::hasTable('menu_photos')) {
+            $record = MenuPhoto::where('menu_id', $menu->id)->first();
+
+            if ($record !== null) {
+                $binary = base64_decode($record->data, true);
+
+                if ($binary !== false) {
+                    return response($binary, 200, [
+                        'Content-Type' => $record->mime_type,
+                        'Cache-Control' => 'public, max-age=31536000, immutable',
+                    ]);
+                }
+            }
+        }
+
+        $defaultPath = public_path(Menu::DEFAULT_PHOTO);
+
+        if (is_file($defaultPath)) {
+            return response()->file($defaultPath, [
+                'Cache-Control' => 'public, max-age=3600',
+            ]);
+        }
+
+        abort(404);
     }
 }
 

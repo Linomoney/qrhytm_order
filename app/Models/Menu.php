@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Facades\Storage;
 
 class Menu extends Model
@@ -50,6 +51,11 @@ class Menu extends Model
         return $this->hasMany(OrderItem::class);
     }
 
+    public function photoRecord(): HasOne
+    {
+        return $this->hasOne(MenuPhoto::class);
+    }
+
     public function scopeAvailable(Builder $query): Builder
     {
         return $query->where('status', self::STATUS_TERSEDIA);
@@ -78,11 +84,18 @@ class Menu extends Model
     }
 
     /**
-     * URL foto menu yang langsung di-serve dari public/images/menus,
-     * dengan fallback ke gambar default jika file tidak ditemukan.
+     * URL foto menu (prioritas dari database agar persisten di Wasmer,
+     * lalu cek file di public/images/menus, dengan fallback ke gambar default).
      */
     public function getPhotoUrlAttribute(): string
     {
+        if (is_string($this->photo) && str_starts_with($this->photo, 'db:')) {
+            return route('menu.photo', [
+                'menu' => $this->id,
+                'v' => substr(md5($this->photo), 0, 12),
+            ]);
+        }
+
         $filename = self::safePhotoFilename($this->photo);
 
         if ($filename !== null) {

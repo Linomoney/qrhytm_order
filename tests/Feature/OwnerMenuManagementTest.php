@@ -8,7 +8,6 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class OwnerMenuManagementTest extends TestCase
@@ -117,8 +116,6 @@ class OwnerMenuManagementTest extends TestCase
 
     public function test_owner_can_upload_update_remove_and_fallback_menu_photo(): void
     {
-        Storage::fake(Menu::PHOTO_DISK);
-
         $this->actingAs($this->owner);
 
         $category = Category::create([
@@ -126,7 +123,7 @@ class OwnerMenuManagementTest extends TestCase
             'sort_order' => 2,
         ]);
 
-        // Upload photo on store
+        // Upload photo on store (persisted in menu_photos table)
         $firstPhoto = UploadedFile::fake()->image('matcha.jpg', 200, 200);
 
         $this->post(route('owner.menu.store'), [
@@ -139,11 +136,15 @@ class OwnerMenuManagementTest extends TestCase
 
         $menu = Menu::where('name', 'Matcha Latte')->firstOrFail();
         $this->assertNotNull($menu->photo);
-        $this->assertStringStartsWith('menus/', $menu->photo);
-        Storage::disk(Menu::PHOTO_DISK)->assertExists($menu->photo);
-        $this->assertStringContainsString('/images/menus/', $menu->photo_url);
+        $this->assertStringStartsWith('db:', $menu->photo);
+        $this->assertDatabaseHas('menu_photos', ['menu_id' => $menu->id]);
+        $this->assertStringContainsString('/menu-photo/' . $menu->id, $menu->photo_url);
 
-        // Update with a new photo deletes the old photo
+        $this->get($menu->photo_url)
+            ->assertOk()
+            ->assertHeader('Content-Type', 'image/jpeg');
+
+        // Update with a new photo replaces the stored DB photo
         $oldPhoto = $menu->photo;
         $secondPhoto = UploadedFile::fake()->image('matcha-new.png', 200, 200);
 
@@ -156,14 +157,24 @@ class OwnerMenuManagementTest extends TestCase
         ])->assertRedirect(route('owner.menu.index'));
 
         $menu->refresh();
-        Storage::disk(Menu::PHOTO_DISK)->assertMissing($oldPhoto);
-        Storage::disk(Menu::PHOTO_DISK)->assertExists($menu->photo);
+        $this->assertNotSame($oldPhoto, $menu->photo);
+        $this->get($menu->photo_url)
+            ->assertOk()
+            ->assertHeader('Content-Type', 'image/png');
 
-        // Missing physical file falls back to default image
-        Storage::disk(Menu::PHOTO_DISK)->delete($menu->photo);
-        $this->assertStringEndsWith('/' . Menu::DEFAULT_PHOTO, $menu->photo_url);
+        // Remove photo deletes the DB record
+        $this->put(route('owner.menu.update', $menu), [
+            'category_id' => $category->id,
+            'name' => 'Matcha Latte',
+            'price' => 23000,
+            'status' => Menu::STATUS_TERSEDIA,
+            'remove_photo' => '1',
+        ])->assertRedirect(route('owner.menu.index'));
 
-        // Path traversal value is safely ignored
+        $this->assertNull($menu->fresh()->photo);
+        $this->assertDatabaseMissing('menu_photos', ['menu_id' => $menu->id]);
+
+        // Path traversal value is safely ignored and falls back to default image
         $menu->update(['photo' => '../../.env']);
         $this->assertNull(Menu::safePhotoFilename($menu->photo));
         $this->assertStringEndsWith('/' . Menu::DEFAULT_PHOTO, $menu->photo_url);
