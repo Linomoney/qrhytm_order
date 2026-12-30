@@ -10,7 +10,9 @@ use App\Models\Menu;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class MenuController extends Controller
@@ -68,7 +70,7 @@ class MenuController extends Controller
         $data['is_best_seller'] = $request->boolean('is_best_seller');
 
         if ($request->hasFile('photo')) {
-            $data['photo'] = $request->file('photo')->store('menus', 'public');
+            $data['photo'] = $this->storePhoto($request->file('photo'));
         }
 
         Menu::create($data);
@@ -97,15 +99,13 @@ class MenuController extends Controller
         $data['is_best_seller'] = $request->boolean('is_best_seller');
 
         if ($request->boolean('remove_photo') && $menu->photo) {
-            Storage::disk('public')->delete($menu->photo);
+            $this->deletePhoto($menu->photo);
             $data['photo'] = null;
         }
 
         if ($request->hasFile('photo')) {
-            if ($menu->photo) {
-                Storage::disk('public')->delete($menu->photo);
-            }
-            $data['photo'] = $request->file('photo')->store('menus', 'public');
+            $this->deletePhoto($menu->photo);
+            $data['photo'] = $this->storePhoto($request->file('photo'));
         }
 
         unset($data['remove_photo']);
@@ -144,15 +144,38 @@ class MenuController extends Controller
     {
         $name = $menu->name;
 
-        if ($menu->photo) {
-            Storage::disk('public')->delete($menu->photo);
-        }
+        $this->deletePhoto($menu->photo);
 
         $menu->delete();
 
         return redirect()
             ->route('owner.menu.index')
             ->with('success', 'Menu "' . $name . '" berhasil dihapus.');
+    }
+
+    /**
+     * Simpan file foto menu ke public/images/menus dengan nama file unik dan aman.
+     */
+    private function storePhoto(UploadedFile $file): string
+    {
+        $extension = strtolower($file->extension() ?: $file->getClientOriginalExtension() ?: 'jpg');
+        $filename = Str::uuid()->toString() . '.' . $extension;
+
+        return Storage::disk(Menu::PHOTO_DISK)->putFileAs(Menu::PHOTO_DIRECTORY, $file, $filename);
+    }
+
+    /**
+     * Hapus file foto menu lama secara aman tanpa path traversal.
+     */
+    private function deletePhoto(?string $photo): void
+    {
+        $filename = Menu::safePhotoFilename($photo);
+
+        if ($filename === null) {
+            return;
+        }
+
+        Storage::disk(Menu::PHOTO_DISK)->delete(Menu::PHOTO_DIRECTORY . '/' . $filename);
     }
 }
 

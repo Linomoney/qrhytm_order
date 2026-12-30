@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\Storage;
 
 class Menu extends Model
 {
@@ -16,6 +17,9 @@ class Menu extends Model
 
     public const STATUS_TERSEDIA = 'tersedia';
     public const STATUS_HABIS = 'habis';
+    public const PHOTO_DISK = 'public_images';
+    public const PHOTO_DIRECTORY = 'menus';
+    public const DEFAULT_PHOTO = 'images/rindang.jpg';
 
     protected $fillable = [
         'category_id',
@@ -49,6 +53,47 @@ class Menu extends Model
     public function scopeAvailable(Builder $query): Builder
     {
         return $query->where('status', self::STATUS_TERSEDIA);
+    }
+
+    /**
+     * Ambil nama file foto yang aman (mencegah path traversal).
+     */
+    public static function safePhotoFilename(?string $photo): ?string
+    {
+        if (! is_string($photo) || trim($photo) === '') {
+            return null;
+        }
+
+        $filename = basename(str_replace('\\', '/', trim($photo)));
+
+        if ($filename === '' || $filename === '.' || $filename === '..') {
+            return null;
+        }
+
+        if (! preg_match('/^[A-Za-z0-9._-]+$/', $filename)) {
+            return null;
+        }
+
+        return $filename;
+    }
+
+    /**
+     * URL foto menu yang langsung di-serve dari public/images/menus,
+     * dengan fallback ke gambar default jika file tidak ditemukan.
+     */
+    public function getPhotoUrlAttribute(): string
+    {
+        $filename = self::safePhotoFilename($this->photo);
+
+        if ($filename !== null) {
+            $relativePath = self::PHOTO_DIRECTORY . '/' . $filename;
+
+            if (Storage::disk(self::PHOTO_DISK)->exists($relativePath)) {
+                return asset('images/' . $relativePath);
+            }
+        }
+
+        return asset(self::DEFAULT_PHOTO);
     }
 }
 

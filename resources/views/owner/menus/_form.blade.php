@@ -73,12 +73,12 @@
 
     <div class="md:col-span-2">
         <label for="photo" class="block text-sm font-semibold text-on-surface mb-1.5">Foto Menu (JPG/PNG/WebP, maks 2 MB)</label>
-        <input id="photo" name="photo" type="file" accept="image/*"
+        <input id="photo" name="photo" type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"
                class="block w-full text-sm text-on-surface-variant file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-primary-fixed file:text-on-primary-fixed hover:file:bg-primary-fixed/80">
 
         @if (!empty($menu?->photo))
             <div class="mt-3 flex items-center gap-4">
-                <img src="{{ asset('storage/' . $menu->photo) }}" alt="{{ $menu->name }}" class="w-20 h-20 rounded-xl object-cover shadow-sm">
+                <img src="{{ $menu->photo_url }}" alt="{{ $menu->name }}" class="w-20 h-20 rounded-xl object-cover shadow-sm">
                 <label class="inline-flex items-center gap-2 text-xs text-error font-medium cursor-pointer">
                     <input type="checkbox" name="remove_photo" value="1" class="rounded accent-error">
                     <span>Hapus foto saat ini</span>

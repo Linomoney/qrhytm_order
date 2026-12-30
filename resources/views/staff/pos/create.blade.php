@@ -59,7 +59,7 @@
                         <div class="flex items-center gap-2.5 min-w-0">
                             <div class="w-11 h-11 rounded-xl bg-surface-container-low overflow-hidden flex items-center justify-center shrink-0">
                                 @if ($menu->photo)
-                                    <img src="{{ asset('storage/' . $menu->photo) }}" alt="{{ $menu->name }}" class="w-full h-full object-cover">
+                                    <img src="{{ $menu->photo_url }}" alt="{{ $menu->name }}" class="w-full h-full object-cover">
                                 @else
                                     <span class="material-symbols-outlined text-[20px] text-primary-container/45">local_cafe</span>
                                 @endif

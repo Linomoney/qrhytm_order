@@ -72,7 +72,7 @@
                     <a href="{{ route('customer.menu.show', $menu) }}"
                        class="w-20 h-20 rounded-xl bg-surface-container-low overflow-hidden flex items-center justify-center shrink-0">
                         @if ($menu->photo)
-                            <img src="{{ asset('storage/' . $menu->photo) }}" alt="{{ $menu->name }}" class="w-full h-full object-cover">
+                            <img src="{{ $menu->photo_url }}" alt="{{ $menu->name }}" class="w-full h-full object-cover">
                         @else
                             <span class="material-symbols-outlined text-[30px] text-primary-container/40">local_cafe</span>
                         @endif

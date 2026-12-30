@@ -35,6 +35,7 @@ class StoreMenuRequest extends FormRequest
             'name.required' => 'Nama menu wajib diisi.',
             'price.integer' => 'Harga harus berupa angka bulat (Rupiah).',
             'photo.image' => 'File foto harus berupa gambar (JPG, PNG, WebP).',
+            'photo.mimes' => 'Format foto harus JPG, JPEG, PNG, atau WebP.',
             'photo.max' => 'Ukuran foto maksimal 2 MB.',
         ];
     }

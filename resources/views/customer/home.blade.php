@@ -92,7 +92,7 @@
                                     </span>
                                 @endif
                                 @if ($menu->photo)
-                                    <img src="{{ asset('storage/' . $menu->photo) }}" alt="{{ $menu->name }}" class="w-full h-full object-cover">
+                                    <img src="{{ $menu->photo_url }}" alt="{{ $menu->name }}" class="w-full h-full object-cover">
                                 @else
                                     <span class="material-symbols-outlined text-[36px] text-primary-container/40">local_cafe</span>
                                 @endif
@@ -134,7 +134,7 @@
                     <a href="{{ route('customer.menu.show', $menu) }}" class="block">
                         <div class="w-full h-28 rounded-xl bg-surface-container-low overflow-hidden flex items-center justify-center mb-2">
                             @if ($menu->photo)
-                                <img src="{{ asset('storage/' . $menu->photo) }}" alt="{{ $menu->name }}" class="w-full h-full object-cover">
+                                <img src="{{ $menu->photo_url }}" alt="{{ $menu->name }}" class="w-full h-full object-cover">
                             @else
                                 <span class="material-symbols-outlined text-[32px] text-primary-container/40">restaurant</span>
                             @endif

@@ -124,7 +124,7 @@
                         <!-- Thumbnail / Placeholder -->
                         <div class="w-20 h-20 rounded-xl bg-surface-container-low overflow-hidden shrink-0 flex items-center justify-center">
                             @if ($menu->photo)
-                                <img src="{{ asset('storage/' . $menu->photo) }}" alt="{{ $menu->name }}" class="w-full h-full object-cover">
+                                <img src="{{ $menu->photo_url }}" alt="{{ $menu->name }}" class="w-full h-full object-cover">
                             @else
                                 <span class="material-symbols-outlined text-[28px] text-primary-container/50">local_cafe</span>
                             @endif

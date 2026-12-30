@@ -19,7 +19,7 @@
     <!-- Large Image -->
     <div class="w-full h-64 sm:h-80 rounded-3xl bg-surface-container-low overflow-hidden flex items-center justify-center shadow-sm mb-5">
         @if ($menu->photo)
-            <img src="{{ asset('storage/' . $menu->photo) }}" alt="{{ $menu->name }}" class="w-full h-full object-cover">
+            <img src="{{ $menu->photo_url }}" alt="{{ $menu->name }}" class="w-full h-full object-cover">
         @else
             <span class="material-symbols-outlined text-[72px] text-primary-container/35">local_cafe</span>
         @endif
